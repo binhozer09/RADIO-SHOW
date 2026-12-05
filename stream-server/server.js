@@ -15,10 +15,15 @@ function startLinux(){
   process.env.DISPLAY=":99";
   const wait=()=>{if(!fs.existsSync("/tmp/.X11-unix/X99"))return setTimeout(wait,200);
    const wm=spawn("openbox",[],{env:process.env,stdio:"ignore"});wm.on("exit",c=>console.error("Openbox saiu:",c));
-   const term=spawn("xterm",["-geometry","150x42+12+12","-fa","Monospace","-fs","12","-bg","#101018","-fg","#e8e8f0","-T","Linux remoto - RADIO SHOW","-e","bash","-l"],{env:{...process.env,DISPLAY:":99",TERM:"xterm-256color"},stdio:"ignore"});term.on("exit",c=>console.error("Terminal saiu:",c));
+   const term=spawn("xterm",["-geometry","150x42+12+12","-fa","Monospace","-fs","12","-bg","#101018","-fg","#e8e8f0","-T","Terminal Linux - RADIO SHOW","-e","bash","-l"],{env:{...process.env,DISPLAY:":99",TERM:"xterm-256color"},stdio:"ignore"});term.on("exit",c=>console.error("Terminal saiu:",c));
+   const youtubeUrl=process.env.YOUTUBE_URL||"https://www.youtube.com";
+   const browser=spawn("chromium",["--no-sandbox","--disable-dev-shm-usage","--no-first-run","--no-default-browser-check","--disable-session-crashed-bubble","--app="+youtubeUrl],{env:{...process.env,DISPLAY:":99"},stdio:"ignore"});
+   browser.on("error",e=>console.error("Falha ao abrir YouTube no Chromium:",e.message));
+   browser.on("exit",c=>console.log("Chromium/YouTube encerrou:",c));
+   console.log("YouTube aberto como aplicativo no Chromium:",youtubeUrl);
    const vnc=spawn("x11vnc",["-display",":99","-rfbauth","/tmp/vnc.pass","-forever","-shared","-repeat","-rfbport","5900","-localhost","-noxdamage"],{stdio:"ignore"});vnc.on("exit",c=>console.error("x11vnc saiu:",c));
    const ws=spawn("websockify",["127.0.0.1:6080","127.0.0.1:5900"],{stdio:"ignore"});ws.on("exit",c=>console.error("websockify saiu:",c));
-   console.log("Linux remoto iniciado: Xvfb, Openbox, Bash e VNC.");
+   console.log("Linux remoto iniciado: Xvfb, Openbox, Bash, Chromium/YouTube e VNC.");
   };wait();
  }catch(e){console.error("Falha ao iniciar Linux:",e.message);}
 }
